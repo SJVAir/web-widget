@@ -146,7 +146,11 @@ Checked against sjvair.com `origin/main` 556ab277 and the local stack.
    fresh the data is depends on when the page was opened.
 
 **Assumption to confirm:** approach 1 assumes the :45 job has written the
-hour by :47. Its runtime isn't observable locally. If it often finishes
+hour by :47. **Unconfirmed.** At :45 the server only enqueues one
+`summarize_monitor_hour` task per (monitor, processor) on its `summaries`
+queue. A given monitor's row appears when the worker reaches it, and rows
+carry no creation time to measure this afterwards. Until it's measured, the
+10-minute retry covers a slow drain for most screens. If the drain often runs
 later, the window's start moves later; that's a constant, not a redesign.
 
 ## Design
