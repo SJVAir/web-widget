@@ -58,6 +58,7 @@
     .modal-trigger {
       background-color: var(--light-blue);
       color: white;
+      font-size: 13.3333px;
       text-shadow: 1px 2px 4px black;
       border: none;
       cursor: pointer;

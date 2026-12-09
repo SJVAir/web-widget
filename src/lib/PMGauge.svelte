@@ -159,6 +159,7 @@
     .monitor-name {
       padding: 0.5rem 0.5rem 0 0.5rem;
       font-size: 1rem;
+      font-weight: bold;
       color: #fff;
       text-shadow: 1px 2px 4px #333;
     }
@@ -236,6 +237,7 @@
       margin-bottom: 0.5rem;
 
       img {
+        display: inline;
         vertical-align: middle;
         height: var(--font-size);
       }

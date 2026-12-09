@@ -27,4 +27,5 @@ body {
   overflow: hidden;
   padding: 2rem;
   font-family: Verdana, sans-serif;
+  line-height: normal;
 }
