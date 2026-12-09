@@ -12,7 +12,7 @@
     const { monitor, entry, scale, reading } = widget;
     if (!monitor || !entry || !scale || !reading) return null;
     const mean = reading.mean;
-    const value = formatValue(mean);
+    const value = formatValue(scale, mean);
     const level = levelFor(scale, mean);
     const asOf = formatAsOf(Date.parse(reading.timestamp));
     const units = scale.units ?? "";

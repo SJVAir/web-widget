@@ -6,6 +6,7 @@ import {
   gaugeFraction,
   levelFor,
   levelIndex,
+  scaleDecimals,
   zoneAngles,
 } from "../../src/lib/scale.ts";
 
@@ -43,6 +44,17 @@ const co: Scale = {
     {"key": "very_hazardous", "label": "Very Hazardous", "color": "#7e0023", "min": 50.4, "max": null},
   ],
 } as Scale;
+const no2: Scale = {
+  levels: [
+    {"key": "good", "label": "Good", "color": "#00e400", "min": 0.0, "max": 54.0},
+    {"key": "moderate", "label": "Moderate", "color": "#ffff00", "min": 54.0, "max": 101.0},
+    {"key": "unhealthy_sensitive", "label": "Unhealthy for Sensitive Groups", "color": "#ff7e00", "min": 101.0, "max": 361.0},
+    {"key": "unhealthy", "label": "Unhealthy", "color": "#ff0000", "min": 361.0, "max": 650.0},
+    {"key": "very_unhealthy", "label": "Very Unhealthy", "color": "#8f3f97", "min": 650.0, "max": 1250.0},
+    {"key": "hazardous", "label": "Hazardous", "color": "#7e0023", "min": 1250.0, "max": 2050.0},
+    {"key": "very_hazardous", "label": "Very Hazardous", "color": "#7e0023", "min": 2050.0, "max": null},
+  ],
+} as Scale;
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} !~ ${b}`);
 
 test("levelIndex puts a breakpoint value in the upper level", () => {
@@ -72,13 +84,30 @@ test("gaugeFraction", () => {
   near(gaugeFraction(pm25, 275.5), (5 + 50 / 100) / 6);
 });
 
-test("formatValue rounds to a whole number", () => {
-  assert.equal(formatValue(8.49), "8");
-  assert.equal(formatValue(35.4), "35");
-  assert.equal(formatValue(35.5), "36");
-  assert.equal(formatValue(124.4), "124");
-  assert.equal(formatValue(0), "0");
-  assert.equal(formatValue(-0.4), "0");
+test("scaleDecimals reads the breakpoints", () => {
+  assert.equal(scaleDecimals(pm25), 1);
+  assert.equal(scaleDecimals(co), 1);
+  assert.equal(scaleDecimals(o3), 0);
+  assert.equal(scaleDecimals(no2), 0);
+});
+
+test("formatValue truncates to the scale's decimals", () => {
+  assert.equal(formatValue(pm25, 9.06), "9.0");
+  assert.equal(formatValue(pm25, 9.3), "9.3");
+  assert.equal(formatValue(pm25, 35.49), "35.4");
+  assert.equal(formatValue(pm25, 0.3 * 3), "0.9");
+  assert.equal(formatValue(pm25, 125.4), "125.4");
+  assert.equal(formatValue(co, 4.49), "4.4");
+  assert.equal(formatValue(o3, 124.9), "124");
+  assert.equal(formatValue(no2, 53.99), "53");
+  assert.equal(formatValue(pm25, 0), "0.0");
+  assert.equal(formatValue(o3, 0), "0");
+});
+
+test("formatValue shows negative values as zero", () => {
+  assert.equal(formatValue(pm25, -0.04), "0.0");
+  assert.equal(formatValue(pm25, -0.3), "0.0");
+  assert.equal(formatValue(o3, -2), "0");
 });
 
 test("zoneAngles", () => {
