@@ -10,9 +10,11 @@
   const { message, monitor = null }: Props = $props();
 </script>
 
-<div class="flex h-widget w-widget flex-col items-center justify-center gap-3 text-center">
+<div
+  class="flex h-widget w-widget flex-col items-center justify-center gap-3 overflow-hidden rounded-widget border border-black/12 bg-white/88 px-3 text-center text-gray-900 shadow-[0_4px_30px_rgba(0,0,0,0.1)] backdrop-blur-[9.9px]"
+>
   {#if monitor}
-    <h1 class="text-base font-bold text-white" style="text-shadow: 1px 2px 4px #333">
+    <h1 class="text-base font-bold">
       {monitor.name}
     </h1>
   {:else}

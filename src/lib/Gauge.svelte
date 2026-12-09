@@ -25,11 +25,10 @@
 
 {#if view}
   <div
-    class="relative flex h-widget w-widget flex-col items-center overflow-hidden rounded-widget border border-white/30 bg-white/9 text-center shadow-[0_4px_30px_rgba(0,0,0,0.1)] backdrop-blur-[9.9px] *:shrink-0"
+    class="relative flex h-widget w-widget flex-col items-center overflow-hidden rounded-widget border border-black/12 bg-white/88 text-center text-gray-900 shadow-[0_4px_30px_rgba(0,0,0,0.1)] backdrop-blur-[9.9px] *:shrink-0"
   >
     <h1
-      class="line-clamp-2 px-2 pt-2 text-base leading-tight font-bold text-white"
-      style="text-shadow: 1px 2px 4px #333"
+      class="line-clamp-2 px-2 pt-2 text-base leading-tight font-bold"
     >
       {view.monitor.name}
     </h1>
@@ -43,7 +42,7 @@
         </div>
       </DialGauge>
     </div>
-    <p class={["text-[0.7rem] leading-none", widget.stale ? "text-gray-400" : ""]}>as of {view.asOf}</p>
+    <p class={["text-[0.7rem] leading-none", widget.stale ? "text-gray-500" : ""]}>as of {view.asOf}</p>
     <div class="mt-2 mb-2">
       <Guidelines entry={view.entry} level={view.level} asOf={view.asOf} stale={widget.stale} />
     </div>
