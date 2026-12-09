@@ -28,6 +28,12 @@ setOrigin(import.meta.env.PROD ? window.location.origin : import.meta.env.VITE_D
 
 export type WidgetStatus = "loading" | "ready" | "error" | "no-data";
 
+/** The HTTP status carried by an SDK request error, if any. */
+function httpStatus(error: unknown): number | undefined {
+  const cause = (error as { cause?: { status?: number; result?: { status?: number } } })?.cause;
+  return cause?.result?.status ?? cause?.status;
+}
+
 export class Widget {
   status = $state<WidgetStatus>("loading");
   message = $state<string | null>(null);
@@ -37,6 +43,9 @@ export class Widget {
   reading = $state<MonitorSummary | null>(null);
   stale = $state(false);
 
+  #monitorId = "";
+  #requested: string | null = null;
+  #needsLoad = false;
   #pollutant = "";
   #processor: string | undefined;
   #offset = 0;
@@ -56,21 +65,34 @@ export class Widget {
 
     const { monitorId, pollutant: requested } = parseWidgetUrl(href);
     if (!monitorId) return this.#fail("No monitor ID was provided.");
+    this.#monitorId = monitorId;
+    this.#requested = requested;
+    this.#needsLoad = true;
+    this.#offset = randomOffset();
+    await this.#load();
+  }
 
+  /** Loads meta and monitor, resolves the pollutant and fetches the first reading. */
+  async #load(): Promise<void> {
+    const monitorId = this.#monitorId;
     let meta: SJVAirMonitorsMeta;
     let monitor: MonitorDetails;
     try {
       [meta, monitor] = await Promise.all([getMonitorsMeta(), getMonitorDetails(monitorId)]);
     } catch (error) {
       console.error(error);
-      return this.#fail(`Unable to load monitor with ID: ${monitorId}`);
+      if (this.#stopped) return;
+      this.#fail(`Unable to load monitor with ID: ${monitorId}`);
+      // An unknown monitor never recovers; anything else is tried again at the next slot.
+      if (httpStatus(error) !== 404) this.#scheduleSlot();
+      return;
     }
     if (this.#stopped) return;
 
     const reported = Object.entries(monitor.latest ?? {})
       .filter(([, value]) => value != null)
       .map(([key]) => key);
-    const choice = resolvePollutant(meta, monitor.type, reported, requested);
+    const choice = resolvePollutant(meta, monitor.type, reported, this.#requested);
     if (!choice.ok) return this.#fail(choice.message);
 
     const entry = meta.entries[choice.pollutant];
@@ -79,30 +101,33 @@ export class Widget {
     this.monitor = monitor;
     this.entry = entry;
     this.scale = entry.scale;
+    this.#needsLoad = false;
 
     const now = Date.now();
-    let row: MonitorSummary | null;
     try {
-      row = await this.#fetchReading(now);
+      const row = await this.#fetchReading(now);
+      if (this.#stopped) return;
+      if (!row) {
+        this.status = "no-data";
+        this.message = "No recent readings from this monitor.";
+      } else {
+        this.#apply(row, now);
+      }
     } catch (error) {
       console.error(error);
-      return this.#fail(`Unable to load monitor with ID: ${monitorId}`);
+      if (this.#stopped) return;
+      this.#fail(`Unable to load monitor with ID: ${monitorId}`);
     }
-    if (this.#stopped) return;
-    if (!row) {
-      this.status = "no-data";
-      this.message = "No recent readings from this monitor.";
-      return;
-    }
+    this.#scheduleSlot();
+  }
 
+  #apply(row: MonitorSummary, now: number): void {
     this.reading = row;
     const state = rowState(Date.parse(row.timestamp), now);
     this.stale = state === "late" ? false : state !== "fresh";
     this.status = "ready";
+    this.message = null;
     if (state === "late") this.#scheduleRetry();
-
-    this.#offset = randomOffset();
-    this.#scheduleSlot();
   }
 
   stop(): void {
@@ -115,17 +140,24 @@ export class Widget {
 
   /** Runs one refresh now. */
   async tick(): Promise<void> {
-    if (this.status !== "ready") return;
+    if (this.#needsLoad) return this.#load();
+    if (!this.monitor || this.status === "loading") return;
     const now = Date.now();
     try {
       const row = await this.#fetchReading(now);
       if (this.#stopped) return;
+      if (row && this.status !== "ready") {
+        this.#apply(row, now);
+        return;
+      }
       if (row) this.reading = row;
       const state = rowState(this.#rowStart(), now);
       if (state === "late") {
         // Keep `stale` as it is until the retry resolves.
         this.#scheduleRetry();
       } else {
+        clearTimeout(this.#retryTimer);
+        this.#retryTimer = undefined;
         this.stale = state !== "fresh";
       }
     } catch (error) {
