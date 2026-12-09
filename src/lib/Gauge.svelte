@@ -17,7 +17,7 @@
     const asOf = formatAsOf(Date.parse(reading.timestamp));
     const units = scale.units ?? "";
     const label =
-      `${entry.label} ${value} ${units}, ${level.label}, as of ${asOf}` +
+      `${[entry.label, value, units].filter(Boolean).join(" ")}, ${level.label}, as of ${asOf}` +
       (widget.stale ? " (no recent data)" : "");
     return { monitor, entry, scale, mean, value, level, asOf, units, label };
   });
@@ -28,7 +28,7 @@
     class="relative flex h-widget w-widget flex-col items-center overflow-hidden rounded-widget border border-white/30 bg-white/9 text-center shadow-[0_4px_30px_rgba(0,0,0,0.1)] backdrop-blur-[9.9px] *:shrink-0"
   >
     <h1
-      class="px-2 pt-2 text-base leading-tight font-bold text-white"
+      class="line-clamp-2 px-2 pt-2 text-base leading-tight font-bold text-white"
       style="text-shadow: 1px 2px 4px #333"
     >
       {view.monitor.name}
