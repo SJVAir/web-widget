@@ -20,7 +20,7 @@
   {:else}
     <h1 class="text-[1.2rem] leading-none font-bold">Error:</h1>
   {/if}
-  <p class="text-sm">{message}</p>
+  <p class="max-w-full text-sm break-words">{message}</p>
   {#if monitor}
     <p class="text-[0.7rem]">
       Powered by

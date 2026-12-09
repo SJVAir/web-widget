@@ -61,14 +61,18 @@ export function scaleDecimals(scale: Scale): number {
 /**
  * The value truncated to the scale's decimals. Truncating (EPA's convention)
  * never crosses a breakpoint, where rounding can (9.06 shows "9.0", Good, not
- * "9.1", Moderate). Negative values show as zero.
+ * "9.1", Moderate). Negative values, and values that aren't numbers, show as zero.
  */
 export function formatValue(scale: Scale, value: number): string {
   const d = scaleDecimals(scale);
   const factor = 10 ** d;
-  // The nudge absorbs float error, so 0.3 * 3 (0.8999...) shows "0.9".
-  const truncated = Math.trunc(Math.max(value, 0) * factor + 1e-9) / factor;
-  return truncated.toFixed(d);
+  const v = Number.isFinite(value) ? Math.max(value, 0) : 0;
+  const plain = Math.trunc(v * factor) / factor;
+  // The nudge absorbs float error, so 0.3 * 3 (0.8999...) shows "0.9", unless
+  // it would show a breakpoint the level (from the raw value) is below.
+  const nudged = Math.trunc(v * factor + 1e-9) / factor;
+  const shown = levelIndex(scale, nudged) === levelIndex(scale, v) ? nudged : plain;
+  return shown.toFixed(d);
 }
 
 /** Dial zones in degrees: equal sizes, clockwise, from 135 over a 270 degree sweep. */

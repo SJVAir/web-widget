@@ -104,6 +104,17 @@ test("formatValue truncates to the scale's decimals", () => {
   assert.equal(formatValue(o3, 0), "0");
 });
 
+test("formatValue never shows a value past the breakpoint its level is below", () => {
+  // A float-sum artifact of 9.1, which levelFor puts in Good.
+  assert.equal(levelFor(pm25, 9.099999999999998).key, "good");
+  assert.equal(formatValue(pm25, 9.099999999999998), "9.0");
+});
+
+test("formatValue shows a value that isn't a number as zero", () => {
+  assert.equal(formatValue(pm25, NaN), "0.0");
+  assert.equal(formatValue(o3, Infinity), "0");
+});
+
 test("formatValue shows negative values as zero", () => {
   assert.equal(formatValue(pm25, -0.04), "0.0");
   assert.equal(formatValue(pm25, -0.3), "0.0");

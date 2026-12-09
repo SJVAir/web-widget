@@ -44,6 +44,7 @@ const DEFAULT_CASES = [
   { name: "stale-offline", id: "2z-ccVc8TdytlSryxnY0FA", before: true, clock: STALE },
   { name: "guidelines-open", id: "hOD5819lT9ue8p8Vv41bdA", clock: FRESH, click: "Activity Guidelines" },
   { name: "error-unknown-monitor", id: "not-a-real-monitor", before: true, clock: FRESH },
+  { name: "error-long-id", id: "aVeryLongMonitorIdentifierWithNoBreaks1234567890", clock: FRESH },
   { name: "wide-pm25", id: "hOD5819lT9ue8p8Vv41bdA", before: true, clock: FRESH, mean: 125.4 },
   { name: "wide-pm25-hazardous", id: "hOD5819lT9ue8p8Vv41bdA", before: true, clock: FRESH, mean: 225.4 },
   { name: "wide-o3", id: "qEHz2BYhQOGzrwVv5E27qA", query: "pollutant=o3", clock: FRESH, mean: 604.9 },

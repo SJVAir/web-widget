@@ -81,7 +81,7 @@ A logic check in `scripts/checks/` covers it and fails without the fix.
 
 ## Checking
 
-- `node --test scripts/checks/`, `npm run check`, `npm run build` before each push.
+- `node --test 'scripts/checks/*.test.ts'` (the bare directory form fails on Node 26), `npm run check`, `npm run build` before each push.
 - `scripts/screenshots.mjs`: white, light grey, dark and black hosts; reading,
   stale, no recent readings and error cases; wide values ("125.4 µg/m³",
   "225.4") set through the dev-only `window.__widget` hook to check fit.
