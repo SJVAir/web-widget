@@ -54,7 +54,7 @@
         {#each entry.school_guidelines.activities as activity (activity.key)}
           <div class="flex flex-col gap-1">
             <p>
-              <b>{activity.label}</b>{#if activity.duration}{" "}<span>{activity.duration}</span>{/if}
+              <b>{activity.label}</b>{#if activity.duration}<span>{` (${activity.duration})`}</span>{/if}
             </p>
             {#each activity.levels[level.key] ?? [] as paragraph}
               <p>{paragraph}</p>
