@@ -23,10 +23,11 @@ import {
   rowState,
 } from "./schedule";
 import { parseWidgetUrl } from "./url";
+import { statusAfterUpdate, type WidgetStatus } from "./status";
 
 setOrigin(import.meta.env.PROD ? window.location.origin : import.meta.env.VITE_DEV_URL);
 
-export type WidgetStatus = "loading" | "ready" | "error" | "no-data";
+export type { WidgetStatus };
 
 /** The HTTP status carried by an SDK request error, if any. */
 function httpStatus(error: unknown): number | undefined {
@@ -107,12 +108,8 @@ export class Widget {
     try {
       const row = await this.#fetchReading(now);
       if (this.#stopped) return;
-      if (!row) {
-        this.status = "no-data";
-        this.message = "No recent readings from this monitor.";
-      } else {
-        this.#apply(row, now);
-      }
+      if (row) this.#apply(row, now);
+      else this.#setStatus(statusAfterUpdate(this.status, false));
     } catch (error) {
       console.error(error);
       if (this.#stopped) return;
@@ -150,6 +147,10 @@ export class Widget {
         this.#apply(row, now);
         return;
       }
+      if (!row && this.status !== "ready") {
+        this.#setStatus(statusAfterUpdate(this.status, false));
+        return;
+      }
       if (row) this.reading = row;
       const state = rowState(this.#rowStart(), now);
       if (state === "late") {
@@ -168,6 +169,11 @@ export class Widget {
 
   #rowStart(): number | null {
     return this.reading ? Date.parse(this.reading.timestamp) : null;
+  }
+
+  #setStatus(next: { status: WidgetStatus; message: string | null }): void {
+    this.status = next.status;
+    this.message = next.message;
   }
 
   #fail(message: string): void {
