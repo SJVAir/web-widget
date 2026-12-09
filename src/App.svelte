@@ -1,50 +1,29 @@
 <script lang="ts">
-  import { ViewController } from "./views/view-controller.svelte";
-  import { WidgetController } from "./widget-service.svelte";
+  import { onDestroy, onMount } from "svelte";
+  import { Widget } from "./lib/widget.svelte";
+  import Gauge from "./lib/Gauge.svelte";
+  import ErrorMessage from "./lib/ErrorMessage.svelte";
 
-  const widgetCtl = new WidgetController();
+  const widget = new Widget();
 
-  const viewCtl = new ViewController();
+  onMount(() => {
+    void widget.start(window.location.href);
+  });
+  onDestroy(() => widget.stop());
 </script>
 
 <main>
-  {#await widgetCtl.updateMonitor()}
-    <div class="loader-container">
-      <div class="loader"></div>
+  {#if widget.status === "loading"}
+    <div class="flex h-widget w-widget items-center justify-center">
+      <div
+        class="size-[112px] animate-spin rounded-full border-12 border-[#f3f3f3] border-t-light-blue"
+      ></div>
     </div>
-  {:then}
-    <viewCtl.currentView />
-  {:catch error}
-    <p>Error: {error.message}</p>
-  {/await}
+  {:else if widget.status === "ready"}
+    <Gauge {widget} />
+  {:else if widget.status === "no-data"}
+    <ErrorMessage message={widget.message ?? ""} monitor={widget.monitor} />
+  {:else}
+    <ErrorMessage message={widget.message ?? ""} />
+  {/if}
 </main>
-
-<style>
-  .loader-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: var(--width);
-    height: var(--height);
-
-    .loader {
-      --loader-width: 12px;
-      --size: calc(var(--width) / 2);
-      border: var(--loader-width) solid #f3f3f3;
-      border-top: var(--loader-width) solid var(--light-blue);
-      border-radius: 50%;
-      width: var(--size);
-      height: var(--size);
-      animation: spin 1s linear infinite;
-    }
-  }
-
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-</style>

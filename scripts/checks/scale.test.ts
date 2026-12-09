@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Scale } from "@sjvair/sdk/meta/types";
+import {
+  formatValue,
+  gaugeFraction,
+  levelFor,
+  levelIndex,
+  zoneAngles,
+} from "../../src/lib/scale.ts";
+
+// Fixture scales copied from the monitors/meta/ response.
+const pm25: Scale = {
+  levels: [
+    {"key": "good", "label": "Good", "color": "#00e400", "min": 0.0, "max": 9.1},
+    {"key": "moderate", "label": "Moderate", "color": "#ffff00", "min": 9.1, "max": 35.5},
+    {"key": "unhealthy_sensitive", "label": "Unhealthy for Sensitive Groups", "color": "#ff7e00", "min": 35.5, "max": 55.5},
+    {"key": "unhealthy", "label": "Unhealthy", "color": "#ff0000", "min": 55.5, "max": 125.5},
+    {"key": "very_unhealthy", "label": "Very Unhealthy", "color": "#8f3f97", "min": 125.5, "max": 225.5},
+    {"key": "hazardous", "label": "Hazardous", "color": "#7e0023", "min": 225.5, "max": null},
+  ],
+} as Scale;
+
+const o3: Scale = {
+  levels: [
+    {"key": "good", "label": "Good", "color": "#00e400", "min": 0.0, "max": 125},
+    {"key": "unhealthy_sensitive", "label": "Unhealthy for Sensitive Groups", "color": "#ff7e00", "min": 125, "max": 165},
+    {"key": "unhealthy", "label": "Unhealthy", "color": "#ff0000", "min": 165, "max": 205},
+    {"key": "very_unhealthy", "label": "Very Unhealthy", "color": "#8f3f97", "min": 205, "max": 405},
+    {"key": "hazardous", "label": "Hazardous", "color": "#7e0023", "min": 405, "max": 605},
+    {"key": "very_hazardous", "label": "Very Hazardous", "color": "#7e0023", "min": 605, "max": null},
+  ],
+} as Scale;
+
+const co: Scale = {
+  levels: [
+    {"key": "good", "label": "Good", "color": "#00e400", "min": 0.0, "max": 4.5},
+    {"key": "moderate", "label": "Moderate", "color": "#ffff00", "min": 4.5, "max": 9.5},
+    {"key": "unhealthy_sensitive", "label": "Unhealthy for Sensitive Groups", "color": "#ff7e00", "min": 9.5, "max": 12.5},
+    {"key": "unhealthy", "label": "Unhealthy", "color": "#ff0000", "min": 12.5, "max": 15.5},
+    {"key": "very_unhealthy", "label": "Very Unhealthy", "color": "#8f3f97", "min": 15.5, "max": 30.5},
+    {"key": "hazardous", "label": "Hazardous", "color": "#7e0023", "min": 30.5, "max": 50.4},
+    {"key": "very_hazardous", "label": "Very Hazardous", "color": "#7e0023", "min": 50.4, "max": null},
+  ],
+} as Scale;
+const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} !~ ${b}`);
+
+test("levelIndex puts a breakpoint value in the upper level", () => {
+  assert.equal(levelIndex(pm25, 9.0), 0);
+  assert.equal(levelIndex(pm25, 9.1), 1);
+  assert.equal(levelIndex(pm25, -3), 0);
+  assert.equal(levelIndex(pm25, 9965), 5);
+});
+
+test("levelIndex treats a null min as -infinity", () => {
+  const s = { levels: [{ min: null }, { min: 10 }] } as unknown as Scale;
+  assert.equal(levelIndex(s, -1e9), 0);
+  assert.equal(levelIndex(s, 10), 1);
+});
+
+test("levelFor returns the level object", () => {
+  assert.equal(levelFor(pm25, 9.1).key, "moderate");
+  assert.equal(levelFor(pm25, 2).color, "#00e400");
+});
+
+test("gaugeFraction", () => {
+  assert.equal(gaugeFraction(pm25, 0), 0);
+  assert.equal(gaugeFraction(pm25, -5), 0);
+  near(gaugeFraction(pm25, 9.1), 1 / 6);
+  near(gaugeFraction(pm25, 22.3), (1 + (22.3 - 9.1) / (35.5 - 9.1)) / 6);
+  assert.equal(gaugeFraction(pm25, 9965), 1);
+  near(gaugeFraction(pm25, 275.5), (5 + 50 / 100) / 6);
+});
+
+test("formatValue rounds to a whole number", () => {
+  assert.equal(formatValue(8.49), "8");
+  assert.equal(formatValue(35.4), "35");
+  assert.equal(formatValue(35.5), "36");
+  assert.equal(formatValue(124.4), "124");
+  assert.equal(formatValue(0), "0");
+  assert.equal(formatValue(-0.4), "0");
+});
+
+test("zoneAngles", () => {
+  assert.deepEqual(zoneAngles(6)[0], { start: 135, end: 180 });
+  assert.equal(zoneAngles(6)[5].end, 405);
+  assert.equal(zoneAngles(5)[0].end, 189);
+});

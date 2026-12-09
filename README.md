@@ -5,7 +5,13 @@
 - #### Embedding (Recommended)
 
     Our widget can be easily embedded into a website by utilizing an `iframe`. You can use the iframe code below, which includes the recommended attributes and styles, replacing `[ MONITOR_ID ]` with the desired monitor ID:  
-`<iframe src="https://www.sjvair.com/widget/#/[ MONITOR_ID ]" frameborder="0" allowtransparency="true" style="overflow: hidden; width: 290px; height: 390px;"></iframe>`
+`<iframe src="https://www.sjvair.com/widget/?monitor=[ MONITOR_ID ]" frameborder="0" allowtransparency="true" style="overflow: hidden; width: 290px; height: 390px;"></iframe>`
+
+    Optionally add `&pollutant=` to choose what the widget shows: `pm25`, `pm100`, `o3`, `no2`, `co` or `so2` (the pollutants that have a scale). Without it, the widget shows the server's default pollutant, or the first one the monitor reports.
+
+    The number shown is the hourly average and is updated hourly.
+
+    The old `#/[ MONITOR_ID ]` links still work.
 
 - #### Self Host (Build From Source)
 

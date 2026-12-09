@@ -1,21 +1,18 @@
-:root {
-  --height: 325px;
-  --width: 225px;
-  --border-radius: 16px;
-  --light-blue: #1fb9ef;
-}
+@import "tailwindcss";
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@theme {
+  --width-widget: 225px;
+  --height-widget: 325px;
+  --radius-widget: 16px;
+  --color-light-blue: #1fb9ef;
 }
 
 body {
-  width: var(--width);
-  height: var(--height);
+  width: var(--width-widget);
+  height: var(--height-widget);
   background-color: transparent;
   overflow: hidden;
   padding: 2rem;
   font-family: Verdana, sans-serif;
+  line-height: normal;
 }
