@@ -13,8 +13,9 @@
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"
   },
   "devDependencies": {
-    "@sjvair/sdk": "npm:@jsr/sjvair__sdk@^2.0.0-rc.8",
+    "@sjvair/sdk": "npm:@jsr/sjvair__sdk@5.0.0",
     "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/svelte": "^5.0.5",
     "@tstk/decorators": "npm:@jsr/tstk__decorators@^1.0.4",
     "@tstk/utils": "npm:@jsr/tstk__utils@^1.1.1",
@@ -25,6 +26,7 @@
     "sass-embedded": "^1.93.2",
     "svelte": "^5.39.6",
     "svelte-check": "^4.3.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.2",
     "vite": "^7.1.7"
   }
