@@ -256,11 +256,10 @@ into this repo as a new component; don't import from mobile.
   caps PM2.5 at 300; this generalises that to every scale.)*
 - **Centre display:** the value, the units from `scale.units`, and the
   pollutant label from `entries[type].label` (e.g. "PM2.5"). Show the value
-  with **as many decimals as the scale's breakpoints use** (the most decimals
-  among its level `min`s: PM2.5 and CO 1, ozone 0), **truncated, not
-  rounded**. A shown number then never sits on the other side of a breakpoint
-  from its colour: 9.06 µg/m³ is Good and shows "9.0", never "9.1". *(My call.
-  It means PM2.5 shows one decimal where today shows a whole number.)*
+  **rounded to a whole number**, as today's widget shows whole numbers.
+  Most breakpoints end in .5, so a rounded number stays on its colour's
+  side of them; the exceptions are PM2.5 9.1–9.49 and ozone x.5 below an
+  integer breakpoint. *(Decided in review, 2026-12-09: rounding over cutting the decimals off, which would put 35.5–35.9 on orange as "35".)*
 - Under the dial: "as of 2 PM" (Pacific hour start, `h A` style), always shown.
 - **Stale:** the zones, needle and value are drawn in grey (a single neutral
   grey for every zone), and the "as of" line stays.

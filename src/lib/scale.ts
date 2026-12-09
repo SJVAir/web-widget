@@ -47,23 +47,9 @@ export function gaugeFraction(scale: Scale, value: number): number {
   return Math.min((i + within) / levels.length, 1);
 }
 
-/** The most decimals among the levels' mins, read from their string form. */
-export function scaleDecimals(scale: Scale): number {
-  let decimals = 0;
-  for (const level of scale.levels) {
-    if (level.min === null) continue;
-    const fraction = String(level.min).split(".")[1];
-    decimals = Math.max(decimals, fraction ? fraction.length : 0);
-  }
-  return decimals;
-}
-
-/** Truncates toward zero to the scale's precision, so the number never crosses its level's colour. */
-export function formatValue(scale: Scale, value: number): string {
-  const d = scaleDecimals(scale);
-  const factor = 10 ** d;
-  const nudge = value < 0 ? -1e-9 : 1e-9;
-  return (Math.trunc(value * factor + nudge) / factor).toFixed(d);
+/** The value as a whole number, rounded half up (most breakpoints end in .5, so it stays on its colour's side). */
+export function formatValue(value: number): string {
+  return String(Math.round(value) || 0);
 }
 
 /** Dial zones in degrees: equal sizes, clockwise, from 135 over a 270 degree sweep. */

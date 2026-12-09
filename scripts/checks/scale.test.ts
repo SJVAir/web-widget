@@ -6,7 +6,6 @@ import {
   gaugeFraction,
   levelFor,
   levelIndex,
-  scaleDecimals,
   zoneAngles,
 } from "../../src/lib/scale.ts";
 
@@ -73,19 +72,13 @@ test("gaugeFraction", () => {
   near(gaugeFraction(pm25, 275.5), (5 + 50 / 100) / 6);
 });
 
-test("scaleDecimals", () => {
-  assert.equal(scaleDecimals(pm25), 1);
-  assert.equal(scaleDecimals(o3), 0);
-  assert.equal(scaleDecimals(co), 1);
-});
-
-test("formatValue truncates toward zero", () => {
-  assert.equal(formatValue(pm25, 9.06), "9.0");
-  assert.equal(formatValue(pm25, 27.44), "27.4");
-  assert.equal(formatValue(o3, 124.9), "124");
-  assert.equal(formatValue(co, 4.49), "4.4");
-  assert.equal(formatValue(pm25, 9.1), "9.1");
-  assert.equal(formatValue(pm25, 0.3 * 3), "0.9");
+test("formatValue rounds to a whole number", () => {
+  assert.equal(formatValue(8.49), "8");
+  assert.equal(formatValue(35.4), "35");
+  assert.equal(formatValue(35.5), "36");
+  assert.equal(formatValue(124.4), "124");
+  assert.equal(formatValue(0), "0");
+  assert.equal(formatValue(-0.4), "0");
 });
 
 test("zoneAngles", () => {
