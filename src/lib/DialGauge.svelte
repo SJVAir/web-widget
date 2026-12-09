@@ -61,9 +61,9 @@
   </svg>
 
   {#if children}
-    <!-- Centred over the display element (y is 315/400 of the SVG height) -->
+    <!-- Centred over the display element (y is 322/400 of the SVG height, a little below the panel centre so wide values clear its curved top) -->
     <div
-      class="pointer-events-none absolute top-[78.75%] left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+      class="pointer-events-none absolute top-[80.5%] left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center"
     >
       {@render children()}
     </div>

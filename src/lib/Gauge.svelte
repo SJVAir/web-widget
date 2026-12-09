@@ -36,10 +36,10 @@
     <div class="w-[calc(var(--width-widget)/1.15)]">
       <DialGauge scale={view.scale} value={view.mean} stale={widget.stale} label={view.label}>
         <div class={["flex flex-col items-center leading-[1.2]", widget.stale ? "text-gray-400" : "text-white"]}>
-          <p class="text-2xl whitespace-nowrap">
-            {view.value}{#if view.units}<span class="ml-0.5 text-[0.7rem]">{view.units}</span>{/if}
+          <p class="text-xl whitespace-nowrap">
+            {view.value}{#if view.units}<span class="ml-0.5 text-[0.625rem]">{view.units}</span>{/if}
           </p>
-          <p class="text-[0.8rem] whitespace-nowrap">{view.entry.label}</p>
+          <p class="text-xs whitespace-nowrap">{view.entry.label}</p>
         </div>
       </DialGauge>
     </div>
