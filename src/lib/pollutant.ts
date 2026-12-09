@@ -18,11 +18,11 @@ export function resolvePollutant(
   reported: ReadonlyArray<string>,
   requested: string | null,
 ): PollutantChoice {
-  const showable = (p: string): boolean => meta.entries[p]?.scale != null;
+  const showable = (p: string): boolean => Object.hasOwn(meta.entries, p) && meta.entries[p].scale != null;
   const isReported = (p: string): boolean => reported.includes(p);
 
   if (requested) {
-    const entry = meta.entries[requested];
+    const entry = Object.hasOwn(meta.entries, requested) ? meta.entries[requested] : undefined;
     if (!entry) return { ok: false, message: `Unknown pollutant: ${requested}.` };
     if (!entry.scale) return { ok: false, message: `The widget can't show ${entry.label}.` };
     if (!isReported(requested)) return { ok: false, message: `This monitor doesn't report ${entry.label}.` };

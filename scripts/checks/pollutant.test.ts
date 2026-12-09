@@ -69,3 +69,10 @@ test("processor", () => {
   assert.equal(processorFor(meta, "airnow", "o3"), undefined);
   assert.equal(processorFor(meta, "airnow", "nope"), undefined);
 });
+
+test("prototype keys are not pollutants", () => {
+  assert.deepEqual(resolvePollutant(meta, "purpleair", ["pm25"], "constructor"), {
+    ok: false,
+    message: "Unknown pollutant: constructor.",
+  });
+});
