@@ -2,20 +2,22 @@ name: Publish Package to npmjs
 on:
   release:
     types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
       VITE_PROD_URL: ${{ vars.VITE_PROD_URL }}
     steps:
-      - uses: actions/checkout@v4
-      # Setup .npmrc file to publish to npm
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      # Node 24 ships npm 11, which trusted publishing needs (11.5.1 or later)
+      - uses: actions/setup-node@v5
         with:
-          node-version: '20.x'
+          node-version: '24.x'
           registry-url: 'https://registry.npmjs.org'
       - run: npm ci
       - run: npm run build
       - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
