@@ -2,7 +2,7 @@
 // dark host page, plus an HTML contact sheet.
 //
 //   npx -y playwright@latest install chromium   (once)
-//   AFTER=http://localhost:5199 BEFORE=http://localhost:5198 OUT=/tmp/shots \
+//   AFTER=http://localhost:5199 BEFORE=http://localhost:5198 OUT=<dir> \
 //     node scripts/screenshots.mjs [cases.json]
 //
 // AFTER / BEFORE are dev-server origins (the widget lives under /static/widget/).
@@ -18,7 +18,11 @@ import { join } from "node:path";
 
 const AFTER = process.env.AFTER || "http://localhost:5199";
 const BEFORE = process.env.BEFORE || "";
-const OUT = process.env.OUT || "./screenshots";
+const OUT = process.env.OUT;
+if (!OUT) {
+  console.error("OUT is required: the directory to write screenshots to (OUT=<dir>).");
+  process.exit(1);
+}
 const BASE = "/static/widget/";
 const BACKGROUNDS = { white: "#ffffff", dark: "#1f2937" };
 
@@ -40,16 +44,23 @@ const DEFAULT_CASES = [
 ];
 const cases = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], "utf8")) : DEFAULT_CASES;
 
-const root = execSync("npm root -g", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
 let chromium;
 try {
   ({ chromium } = await import("playwright"));
 } catch {
   // Fall back to the npx cache.
-  const cache = execSync("ls -d ~/.npm/_npx/*/node_modules/playwright | head -1").toString().trim();
+  let cache = "";
+  try {
+    cache = execSync("ls -d ~/.npm/_npx/*/node_modules/playwright | head -1", {
+      stdio: ["ignore", "pipe", "ignore"],
+    }).toString().trim();
+  } catch {}
+  if (!cache) {
+    console.error("Playwright not found. Run `npx -y playwright@latest install chromium` first.");
+    process.exit(1);
+  }
   ({ chromium } = createRequire(join(cache, "x.js"))("playwright"));
 }
-void root;
 
 mkdirSync(OUT, { recursive: true });
 
