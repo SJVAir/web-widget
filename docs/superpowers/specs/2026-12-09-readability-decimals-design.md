@@ -72,8 +72,10 @@ A logic check in `scripts/checks/` covers it and fails without the fix.
 - From today's local metadata: PM2.5 and CO one decimal; PM10, SO2, O3, NO2
   whole. Nothing is hardcoded per pollutant.
 - Level, colour and guidelines stay computed from the unrounded value.
-- Checks: 9.06 → 9.0, 9.3 → 9.3, 35.49 → 35.4, a whole-number scale, 0, a
-  small negative (no "-0").
+- Negative values show as zero ("0.0" or "0"; user, 2026-12-09). The level
+  still comes from the unrounded value.
+- Checks: 9.06 → 9.0, 9.3 → 9.3, 35.49 → 35.4, a whole-number scale, 0,
+  negatives.
 - This replaces the 2.1.0 spec's "rounded to a whole number" decision; that
   line gets a pointer here.
 

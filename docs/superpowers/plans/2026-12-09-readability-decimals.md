@@ -25,7 +25,7 @@
 ## Review Focus
 
 1. Float error at a truncation boundary (`0.3 * 3` = 0.8999…) must show "0.9", not "0.8". Test in Task 1.
-2. Values just under zero (`-0.04` on PM2.5) must not show "-0.0". Test in Task 1.
+2. Negative values (`-0.04`, `-0.3` on PM2.5, `-2` on O3) show as zero, never "-0.0" or a minus sign. Test in Task 1.
 3. A scale whose breakpoints are written `54.0` (NO2) must show whole numbers. Test in Task 1.
 4. A failed first load followed by an update **with** a row must go to `ready`, and a later empty update while `ready` must keep showing the old reading (not flip to "no recent readings"). Tests in Task 2.
 5. Long, two-line monitor names and the widest values ("125.4 µg/m³", "225.4") must fit on the light card at 290×390. Screenshot cases in Task 4.
@@ -64,13 +64,14 @@ test("formatValue truncates to the scale's decimals", () => {
   assert.equal(formatValue(pm25, 0), "0.0");
   assert.equal(formatValue(o3, 0), "0");
   assert.equal(formatValue(pm25, -0.04), "0.0");
-  assert.equal(formatValue(pm25, -0.3), "-0.3");
+  assert.equal(formatValue(pm25, -0.3), "0.0");
+  assert.equal(formatValue(o3, -2), "0");
 });
 ```
 
 - [ ] **Step 2: Run `node --test scripts/checks/`.** Expected: FAIL (`scaleDecimals` is not exported).
 
-- [ ] **Step 3: Implement in `src/lib/scale.ts`.** `scaleDecimals`: the most decimals among non-null level `min`s, from `String(min)` (as removed in 748d40c). `formatValue`: truncate toward zero with a `1e-9` nudge away from zero against float error, `toFixed(decimals)`, and never return a negative zero. Doc comments say why truncation (it never crosses a breakpoint). Update `Gauge.svelte` to `formatValue(scale, mean)`.
+- [ ] **Step 3: Implement in `src/lib/scale.ts`.** `scaleDecimals`: the most decimals among non-null level `min`s, from `String(min)` (as removed in 748d40c). `formatValue`: truncate toward zero with a `1e-9` nudge away from zero against float error, `toFixed(decimals)`, and show any negative value as zero (user, 2026-12-09). Doc comments say why truncation (it never crosses a breakpoint). Update `Gauge.svelte` to `formatValue(scale, mean)`.
 
 - [ ] **Step 4: Run `node --test scripts/checks/` and `npm run check`.** Expected: all pass.
 
