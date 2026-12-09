@@ -42,7 +42,7 @@ Working on this widget requires access to the SVJAir API. Make sure you have fol
 2. Create your `.env` file  
 
     ```
-    echo "VITE_DEV_URL=http://localhost:8000" > .env
+    cp .env.template .env
     ```
 
 3. Start the dev server:  
