@@ -79,6 +79,16 @@ A logic check in `scripts/checks/` covers it and fails without the fix.
 - This replaces the 2.1.0 spec's "rounded to a whole number" decision; that
   line gets a pointer here.
 
+### 6. No "as of", no stale grey-out (user, 2026-12-09)
+
+- "as of <hour>" is removed everywhere: under the dial, at the top of the
+  guidelines overlay, and from the dial's screen-reader label (which also
+  drops "(no recent data)").
+- A stale reading is no longer greyed out (dial, needle, value). It looks
+  like a fresh one. New ways to show a reading's age come later.
+- This supersedes the stale `gray-500` call in section 1+2. The widget still
+  tracks staleness internally (`stale`, retries); nothing displays it.
+
 ## Checking
 
 - `node --test 'scripts/checks/*.test.ts'` (the bare directory form fails on Node 26), `npm run check`, `npm run build` before each push.

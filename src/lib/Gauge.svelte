@@ -4,7 +4,6 @@
   import Guidelines from "./Guidelines.svelte";
   import type { Widget } from "./widget.svelte";
   import { formatValue, levelFor } from "./scale";
-  import { formatAsOf } from "./schedule";
 
   const { widget }: { widget: Widget } = $props();
 
@@ -14,12 +13,10 @@
     const mean = reading.mean;
     const value = formatValue(scale, mean);
     const level = levelFor(scale, mean);
-    const asOf = formatAsOf(Date.parse(reading.timestamp));
     const units = scale.units ?? "";
     const label =
-      `${[entry.label, value, units].filter(Boolean).join(" ")}, ${level.label}, as of ${asOf}` +
-      (widget.stale ? " (no recent data)" : "");
-    return { monitor, entry, scale, mean, value, level, asOf, units, label };
+      `${[entry.label, value, units].filter(Boolean).join(" ")}, ${level.label}`;
+    return { monitor, entry, scale, mean, value, level, units, label };
   });
 </script>
 
@@ -33,8 +30,8 @@
       {view.monitor.name}
     </h1>
     <div class="w-[calc(var(--width-widget)/1.15)]">
-      <DialGauge scale={view.scale} value={view.mean} stale={widget.stale} label={view.label}>
-        <div class={["flex flex-col items-center leading-[1.2]", widget.stale ? "text-gray-400" : "text-white"]}>
+      <DialGauge scale={view.scale} value={view.mean} label={view.label}>
+        <div class="flex flex-col items-center leading-[1.2] text-white">
           <p class="text-xl whitespace-nowrap">
             {view.value}{#if view.units}<span class="ml-0.5 text-[0.625rem]">{view.units}</span>{/if}
           </p>
@@ -42,9 +39,8 @@
         </div>
       </DialGauge>
     </div>
-    <p class={["text-[0.7rem] leading-none", widget.stale ? "text-gray-500" : ""]}>as of {view.asOf}</p>
     <div class="mt-2 mb-2">
-      <Guidelines entry={view.entry} level={view.level} asOf={view.asOf} stale={widget.stale} />
+      <Guidelines entry={view.entry} level={view.level} />
     </div>
     <p class="mb-2 text-[0.7rem]">
       Powered by

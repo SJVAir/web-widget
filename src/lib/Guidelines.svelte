@@ -7,11 +7,9 @@
   interface Props {
     entry: SJVAirEntryMeta;
     level: ScaleLevel;
-    asOf: string;
-    stale: boolean;
   }
 
-  const { entry, level, asOf, stale }: Props = $props();
+  const { entry, level }: Props = $props();
 
   let open = $state(false);
 
@@ -47,9 +45,6 @@
       <CloseIcon />
     </button>
     <div class="mt-8 flex flex-col gap-4 px-3 pb-3 text-sm">
-      {#if stale}
-        <p class="font-bold">as of {asOf}</p>
-      {/if}
       {#if entry.school_guidelines}
         {#each entry.school_guidelines.activities as activity (activity.key)}
           <div class="flex flex-col gap-1">
