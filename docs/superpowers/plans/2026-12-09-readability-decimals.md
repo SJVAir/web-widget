@@ -79,6 +79,8 @@ test("formatValue truncates to the scale's decimals", () => {
 
 ### Task 2: Status after an update
 
+*(Changed after review, 2026-12-09: the helper became `statusAfterEmptyUpdate(current)` with no `hasRow`, `tick()` routes its whole empty-update decision through it, and `tick()` is renamed `refresh()`.)*
+
 **Files:**
 - Create: `src/lib/status.ts`
 - Modify: `src/lib/widget.svelte.ts` (`WidgetStatus` import/re-export, `#load`'s no-row branch, `tick()`)
