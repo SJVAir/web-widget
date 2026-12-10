@@ -29,7 +29,9 @@ const BASE = "/static/widget/";
 const BACKGROUNDS = { white: "#ffffff", "light-grey": "#e5e7eb", dark: "#1f2937", black: "#000000" };
 
 const FRESH = "2026-12-08T17:20:00-08:00";
-const STALE = "2026-12-08T20:20:00-08:00";
+// Three hours past now: the newest local reading is then at least two hours
+// older than the hour the widget expects, so it always shows as stale.
+const STALE = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
 const DEFAULT_CASES = [
   { name: "pm25-good", id: "2z-ccVc8TdytlSryxnY0FA", before: true, clock: FRESH },
   { name: "pm25-moderate", id: "hOD5819lT9ue8p8Vv41bdA", before: true, clock: FRESH },
