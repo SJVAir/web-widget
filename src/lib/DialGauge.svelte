@@ -6,16 +6,14 @@
   interface Props {
     scale: Scale;
     value: number;
-    stale: boolean;
     label: string;
     children?: Snippet;
   }
 
-  const { scale, value, stale, label, children }: Props = $props();
+  const { scale, value, label, children }: Props = $props();
 
   const CENTER = 200;
   const RADIUS = 150;
-  const STALE_GREY = "#9ca3af";
   const NO_COLOR_GREY = "#d1d5db";
 
   const point = (degrees: number): string => {
@@ -28,7 +26,7 @@
   const zones = $derived(
     zoneAngles(scale.levels.length).map(({ start, end }, i) => ({
       d: `M ${point(start)} A ${RADIUS} ${RADIUS} 0 ${end - start > 180 ? 1 : 0} 1 ${point(end)}`,
-      color: stale ? STALE_GREY : (scale.levels[i].color ?? NO_COLOR_GREY),
+      color: scale.levels[i].color ?? NO_COLOR_GREY,
     })),
   );
 
@@ -49,9 +47,9 @@
     {/each}
 
     <g transform={`rotate(${needleRotation}, ${CENTER}, ${CENTER})`}>
-      <polygon points="200,80 196,200 204,200" fill={stale ? STALE_GREY : "#111"} />
+      <polygon points="200,80 196,200 204,200" fill="#111" />
     </g>
-    <circle cx={CENTER} cy={CENTER} r="10" fill={stale ? STALE_GREY : "#222"} />
+    <circle cx={CENTER} cy={CENTER} r="10" fill="#222" />
 
     <!-- Blue display element, drawn last so it sits on top -->
     <path

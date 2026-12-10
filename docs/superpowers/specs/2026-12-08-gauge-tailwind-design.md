@@ -260,6 +260,7 @@ into this repo as a new component; don't import from mobile.
   Most breakpoints end in .5, so a rounded number stays on its colour's
   side of them; the exceptions are PM2.5 9.1–9.49 and ozone x.5 below an
   integer breakpoint. *(Decided in review, 2026-12-09: rounding over cutting the decimals off, which would put 35.5–35.9 on orange as "35".)*
+  *(Superseded 2026-12-09 by `2026-12-09-readability-decimals-design.md`: the scale's decimals, truncated.)*
 - Under the dial: "as of 2 PM" (Pacific hour start, `h A` style), always shown.
 - **Stale:** the zones, needle and value are drawn in grey (a single neutral
   grey for every zone), and the "as of" line stays.
