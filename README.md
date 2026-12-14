@@ -13,6 +13,8 @@
 
     The old `#/[ MONITOR_ID ]` links still work.
 
+    The size and both kinds of link are kept the same between versions, so an embedded widget never needs new code.
+
 - #### Self Host (Build From Source)
 
     Follow the [Getting Started](#getting-started) section to verify the build is working locally, then run:
@@ -47,6 +49,16 @@ Working on this widget requires access to the SVJAir API. Make sure you have fol
 
 3. Start the dev server:  
     `npm run dev`
+
+#### Checks
+
+Run these before opening a pull request:
+
+```
+npm run check
+node --test 'scripts/checks/*.test.ts'
+npm run build
+```
 
 #### Recommended IDE Setup
 
