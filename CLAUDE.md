@@ -19,6 +19,7 @@ So a merge to `main` here changes nothing on the live site by itself.
 
 - **Never publish without the user's explicit yes for that specific release.** Creating a GitHub release, running `npm publish` and starting `release-package.yml` by hand all publish to npm. One yes never carries over to the next release, even later in the same session or as the natural next step of a task. Stop, ask, and wait.
 - **Work on a branch, and merge only through a GitHub PR with the user's explicit yes.** PRs have no CI, so run the checks below first and say what you ran.
+- **Docs-only changes don't need a PR** (the user, 2026-12-29): commit them straight to an up-to-date `main` and push. Code still goes through a PR.
 - **Existing embeds must keep working, without any change to their code:**
   - the size: a 290 by 390 iframe, with a 225 by 325 widget and its padding inside
   - `?monitor=<id>` and `?pollutant=<name>`
